@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Racismo, Discriminación y Migración en México 2018–2025</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2d5282;
+      --accent-red: #c53030;
+      --accent-orange: #c05621;
+      --accent-blue: #2b6cb0;
+      --accent-green: #276749;
+      --accent-purple: #6b46c1;
+      --accent-teal: #2c7a7b;
+      --bg: #edf2f7;
+      --card: #ffffff;
+      --text: #1a202c;
+      --text-muted: #718096;
+      --border: #e2e8f0;
+      --shadow: 0 1px 6px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, #2a4a7f 60%, #1a5276 100%);
+      color: #fff;
+      padding: 22px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .header-left h1 { font-size: 20px; font-weight: 700; line-height: 1.2; margin-bottom: 5px; }
+    .header-left p  { font-size: 12px; opacity: 0.80; line-height: 1.5; max-width: 600px; }
+    .header-right { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .filter-block { display: flex; flex-direction: column; gap: 3px; }
+    .filter-block label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; opacity: 0.75; }
+    .filter-block select {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.30);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      outline: none;
+      min-width: 130px;
+    }
+    .filter-block select option { background: #1e3a5f; color: #fff; }
+    .sample-tag {
+      background: rgba(255,220,80,0.20);
+      border: 1px solid rgba(255,220,80,0.50);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: #fefcbf;
+      align-self: flex-end;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      background: var(--card);
+      border-bottom: 2px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      overflow-x: auto;
+      gap: 0;
+    }
+    .tab-btn {
+      padding: 14px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color .15s, border-color .15s;
+      margin-bottom: -2px;
+    }
+    .tab-btn:hover  { color: var(--primary); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    /* ── LAYOUT ── */
+    .page { max-width: 1400px; margin: 0 auto; padding: 24px 28px; display: none; }
+    .page.active { display: block; }
+    .section-title { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .section-sub   { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+
+    /* ── KPI CARDS ── */
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi-card { background: var(--card); border-radius: 10px; padding: 18px 20px; box-shadow: var(--shadow); border-top: 4px solid var(--primary); }
+    .kpi-card.red    { border-top-color: var(--accent-red); }
+    .kpi-card.orange { border-top-color: var(--accent-orange); }
+    .kpi-card.blue   { border-top-color: var(--accent-blue); }
+    .kpi-card.green  { border-top-color: var(--accent-green); }
+    .kpi-card.purple { border-top-color: var(--accent-purple); }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 8px; }
+    .kpi-val   { font-size: 26px; font-weight: 800; color: var(--text); line-height: 1; margin-bottom: 5px; }
+    .kpi-note  { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+    .kpi-badge { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 12px; }
+    .kpi-badge.up   { background: #fed7d7; color: #c53030; }
+    .kpi-badge.down { background: #c6f6d5; color: #276749; }
+    .kpi-badge.neu  { background: #bee3f8; color: #2c5282; }
+
+    /* ── CHART GRID ── */
+    .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .chart-card { background: var(--card); border-radius: 10px; padding: 20px; box-shadow: var(--shadow); }
+    .chart-card.wide { grid-column: 1 / -1; }
+    .chart-hd  { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .chart-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 14px; }
+    .chart-wrap { position: relative; }
+    .chart-wrap.h260 { height: 260px; }
+    .chart-wrap.h300 { height: 300px; }
+    .chart-wrap.h340 { height: 340px; }
+
+    /* ── TABLE ── */
+    .tbl-card { background: var(--card); border-radius: 10px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 22px; overflow-x: auto; }
+    .tbl-hd   { font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+    table     { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead th  { background: var(--bg); padding: 9px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-muted); text-align: left; cursor: pointer; user-select: none; white-space: nowrap; }
+    thead th:hover { background: #dbe4ef; }
+    tbody td  { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #f7fafc; }
+
+    /* ── BADGES ── */
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    .b-red    { background: #fed7d7; color: #9b2c2c; }
+    .b-orange { background: #feebc8; color: #7b341e; }
+    .b-blue   { background: #bee3f8; color: #2a4365; }
+    .b-green  { background: #c6f6d5; color: #22543d; }
+    .b-yellow { background: #fefcbf; color: #744210; }
+    .b-purple { background: #e9d8fd; color: #44337a; }
+
+    /* ── PROGRESS ── */
+    .bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .bar-bg   { background: var(--bg); border-radius: 4px; height: 7px; flex: 1; min-width: 60px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--card); border-top: 1px solid var(--border); padding: 14px 28px; font-size: 11px; color: var(--text-muted); line-height: 1.6; }
+    footer strong { color: var(--text); }
+
+    @media (max-width: 700px) {
+      .header { padding: 16px; }
+      .page { padding: 14px; }
+      .chart-grid { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─────────── HEADER ─────────── -->
+<div class="header">
+  <div class="header-left">
+    <h1>🇲🇽 Racismo, Discriminación y Migración en México</h1>
+    <p>Panel interactivo · Indicadores 2018–2025 · Fuentes: CONAPRED · ENADIS · IDMC · CMDPDH · INEGI · INM · Banxico</p>
+  </div>
+  <div class="header-right">
+    <div class="filter-block">
+      <label>Período</label>
+      <select id="selYear" onchange="applyFilters()">
+        <option value="all">Todos los años (2018–2025)</option>
+        <option value="2025">2025 (est.)</option>
+        <option value="2024">2024 (est.)</option>
+        <option value="2023">2023</option>
+        <option value="2022">2022</option>
+        <option value="2021">2021</option>
+        <option value="2020">2020 (COVID)</option>
+        <option value="2019">2019</option>
+        <option value="2018">2018</option>
+      </select>
+    </div>
+    <div class="filter-block">
+      <label>Indicador</label>
+      <select id="selTema" onchange="applyFilters()">
+        <option value="all">Todos los indicadores</option>
+        <option value="disc">Discriminación</option>
+        <option value="desp">Desplazamiento</option>
+        <option value="mig">Migración</option>
+      </select>
+    </div>
+    <div class="sample-tag">⚠️ Datos ilustrativos · 2024–2025 son estimaciones proyectadas</div>
+  </div>
+</div>
+
+<!-- ─────────── TABS ─────────── -->
+<nav class="tabs">
+  <button class="tab-btn active" onclick="showTab('general',this)">📊 Panorama General</button>
+  <button class="tab-btn"        onclick="showTab('disc',this)">⚖️ Discriminación y Racismo</button>
+  <button class="tab-btn"        onclick="showTab('desp',this)">🏚️ Desplazamiento Forzado</button>
+  <button class="tab-btn"        onclick="showTab('mig',this)">🚶 Migración</button>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     TAB 1 · PANORAMA GENERAL
+════════════════════════════════════════ -->
+<div id="page-general" class="page active">
+  <p class="section-title">Panorama General 2018–2025</p>
+  <p class="section-sub">Indicadores clave sobre discriminación étnico-racial, desplazamiento interno y flujos migratorios en México · 2024–2025 son estimaciones proyectadas</p>
+
+  <div class="kpi-row">
+    <div class="kpi-card red">
+      <div class="kpi-label">Quejas por discriminación</div>
+      <div class="kpi-val" id="gKpi1">~9,657</div>
+      <div class="kpi-note">Estimado 2025 ante CONAPRED</div>
+      <span class="kpi-badge up">↑ 13.4% vs 2024</span>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Personas desplazadas</div>
+      <div class="kpi-val" id="gKpi2">~460,000</div>
+      <div class="kpi-note">Nuevos desplazamientos internos estimados 2025</div>
+      <span class="kpi-badge up">↑ 3.4% vs 2024</span>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Migrantes en tránsito</div>
+      <div class="kpi-val" id="gKpi3">~645,000</div>
+      <div class="kpi-note">Eventos de detención estimados 2025 (INM)</div>
+      <span class="kpi-badge down">↓ 19% vs 2024 (políticas EUA)</span>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Migración interna</div>
+      <div class="kpi-val" id="gKpi4">~1.45 M</div>
+      <div class="kpi-note">Cambios de residencia entre estados (INEGI est.)</div>
+      <span class="kpi-badge up">↑ 5.1% vs 2024</span>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card wide">
+      <div class="chart-hd">Tendencias normalizadas 2018–2025</div>
+      <div class="chart-sub">Índice base 100 = 2018 · Permite comparar la evolución relativa de cada fenómeno</div>
+      <div class="chart-wrap h340"><canvas id="cGenTrend"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-hd">Desplazamiento por causa (2023)</div>
+      <div class="chart-sub">Distribución de desplazados según motivo declarado</div>
+      <div class="chart-wrap h260"><canvas id="cGenCausas"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-hd">Discriminación por motivo (2023)</div>
+      <div class="chart-sub">Distribución de quejas formales ante CONAPRED</div>
+      <div class="chart-wrap h260"><canvas id="cGenDisc"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 2 · DISCRIMINACIÓN
+════════════════════════════════════════ -->
+<div id="page-disc" class="page">
+  <p class="section-title">Discriminación y Racismo en México</p>
+  <p class="section-sub">Quejas ante CONAPRED y datos de la ENADIS · Discriminación por origen étnico, color de piel, género, discapacidad y otros motivos · 2024–2025 son estimaciones</p>
+
+  <div class="kpi-row">
+    <div class="kpi-card red">
+      <div class="kpi-label">Quejas étnico-raciales (est. 2025)</div>
+      <div class="kpi-val">~3,200</div>
+      <div class="kpi-note">Por etnia y color de piel combinados</div>
+      <span class="kpi-badge up">↑ 15.5% vs 2024</span>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Pueblos indígenas reportados</div>
+      <div class="kpi-val">68 / 68</div>
+      <div class="kpi-note">Todos los pueblos reconocidos con casos</div>
+      <span class="kpi-badge neu">100% afectados</span>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Ámbito laboral</div>
+      <div class="kpi-val">34%</div>
+      <div class="kpi-note">Principal espacio de discriminación declarada</div>
+      <span class="kpi-badge neu">1er lugar sostenido</span>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Resolución favorable</div>
+      <div class="kpi-val">~26%</div>
+      <div class="kpi-note">Quejas con resolución positiva (est. 2025)</div>
+      <span class="kpi-badge down">↑ 3pp vs 2023 (tendencia positiva)</span>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-hd">Quejas por motivo — evolución 2018–2025</div>
+      <div class="chart-sub">Barras apiladas por causa principal declarada ante CONAPRED</div>
+      <div class="chart-wrap h340"><canvas id="cDiscMotivos"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-hd">Ámbitos de discriminación (2023)</div>
+      <div class="chart-sub">¿En qué contexto social ocurre la discriminación?</div>
+      <div class="chart-wrap h340"><canvas id="cDiscAmbitos"></canvas></div>
+    </div>
+    <div class="chart-card wide">
+      <div class="chart-hd">Discriminación étnica y racial — tendencia</div>
+      <div class="chart-sub">Evolución anual de quejas por origen étnico/indígena y color de piel (CONAPRED)</div>
+      <div class="chart-wrap h260"><canvas id="cDiscRazas"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tbl-card">
+    <div class="tbl-hd">Detalle: quejas por motivo de discriminación (2023)</div>
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortTbl('tDisc',0)">Motivo ↕</th>
+          <th onclick="sortTbl('tDisc',1)">Quejas 2023 ↕</th>
+          <th onclick="sortTbl('tDisc',2)">Quejas 2022 ↕</th>
+          <th onclick="sortTbl('tDisc',3)">Variación ↕</th>
+          <th>% del Total</th>
+          <th>Nivel</th>
+        </tr>
+      </thead>
+      <tbody id="tDisc"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 3 · DESPLAZAMIENTO FORZADO
+════════════════════════════════════════ -->
+<div id="page-desp" class="page">
+  <p class="section-title">Desplazamiento Forzado Interno</p>
+  <p class="section-sub">Personas forzadas a abandonar su hogar por violencia, conflictos armados y desastres · Fuentes: IDMC, CMDPDH, CNDH · 2024–2025 son estimaciones</p>
+
+  <div class="kpi-row">
+    <div class="kpi-card red">
+      <div class="kpi-label">Nuevos desplazados (est. 2025)</div>
+      <div class="kpi-val">~460,000</div>
+      <div class="kpi-note">Episodios de desplazamiento forzado estimados</div>
+      <span class="kpi-badge up">↑ 3.4% vs 2024</span>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Acumulado 2018–2025</div>
+      <div class="kpi-val">≈ 2.98 M</div>
+      <div class="kpi-note">Total estimado de desplazamientos en el período</div>
+      <span class="kpi-badge up">Sin mecanismo nacional de retorno</span>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Estado más afectado</div>
+      <div class="kpi-val">Guerrero</div>
+      <div class="kpi-note">~102,000 personas acumuladas · ~19% nacional</div>
+      <span class="kpi-badge up">Grupos armados</span>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Causa dominante</div>
+      <div class="kpi-val">87%</div>
+      <div class="kpi-note">Por violencia armada y crimen organizado</div>
+      <span class="kpi-badge up">Tendencia estable</span>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-hd">Desplazados internos por año</div>
+      <div class="chart-sub">Nuevos eventos de desplazamiento forzado (IDMC)</div>
+      <div class="chart-wrap h260"><canvas id="cDespAnual"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-hd">Causas de desplazamiento (2023)</div>
+      <div class="chart-sub">Distribución porcentual por motivo declarado</div>
+      <div class="chart-wrap h260"><canvas id="cDespCausas"></canvas></div>
+    </div>
+    <div class="chart-card wide">
+      <div class="chart-hd">Top 10 estados por desplazamiento acumulado</div>
+      <div class="chart-sub">Personas desplazadas por entidad federativa de origen (datos acumulativos estimados)</div>
+      <div class="chart-wrap h280"><canvas id="cDespEstados"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tbl-card">
+    <div class="tbl-hd">Desplazamiento por estado — datos acumulados</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Estado</th>
+          <th onclick="sortTbl('tDesp',1)">Desplazados ↕</th>
+          <th>% Nacional</th>
+          <th>Causa Principal</th>
+          <th>Alerta</th>
+        </tr>
+      </thead>
+      <tbody id="tDesp"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 4 · MIGRACIÓN
+════════════════════════════════════════ -->
+<div id="page-mig" class="page">
+  <p class="section-title">Migración en México</p>
+  <p class="section-sub">Flujos de migración interna e internacional · Tránsito de centroamericanos y otros migrantes · Fuentes: INEGI, INM, EMIF, Banxico · 2024–2025 son estimaciones</p>
+
+  <div class="kpi-row">
+    <div class="kpi-card red">
+      <div class="kpi-label">Migrantes en tránsito (est. 2025)</div>
+      <div class="kpi-val">~645,000</div>
+      <div class="kpi-note">Eventos estimados (INM) · Máx. histórico: 782K en 2023</div>
+      <span class="kpi-badge down">↓ 19% vs 2024 (efecto política EUA)</span>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Deportaciones (est. 2025)</div>
+      <div class="kpi-val">~115,000</div>
+      <div class="kpi-note">Presentaciones y devoluciones estimadas (INM)</div>
+      <span class="kpi-badge up">↑ 14% vs 2024 (presión EUA)</span>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Migración interna (est. 2025)</div>
+      <div class="kpi-val">~1.45 M</div>
+      <div class="kpi-note">Cambios de residencia entre estados (INEGI est.)</div>
+      <span class="kpi-badge up">↑ 5.1% vs 2024</span>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Remesas recibidas (est. 2025)</div>
+      <div class="kpi-val">~$65.5 B</div>
+      <div class="kpi-note">USD enviados por migrantes mexicanos (Banxico est.)</div>
+      <span class="kpi-badge down">↑ 2.8% vs 2024 · Crecimiento moderado</span>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-hd">Tránsito migratorio y deportaciones 2018–2025</div>
+      <div class="chart-sub">Eventos anuales de detención (barras) vs deportaciones (línea)</div>
+      <div class="chart-wrap h280"><canvas id="cMigTransito"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-hd">Migración interna: saldo neto por estado</div>
+      <div class="chart-sub">Top 5 receptores y top 5 emisores (diferencia entradas–salidas, 2023)</div>
+      <div class="chart-wrap h280"><canvas id="cMigSaldo"></canvas></div>
+    </div>
+    <div class="chart-card wide">
+      <div class="chart-hd">Flujos de migración interna por estado (2023)</div>
+      <div class="chart-sub">Entradas (verde) y salidas (rojo) — estados con mayor movilidad</div>
+      <div class="chart-wrap h300"><canvas id="cMigFlujos"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tbl-card">
+    <div class="tbl-hd">Migración interna por estado (2023 estimado)</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Estado</th>
+          <th onclick="sortTbl('tMig',1)">Entradas ↕</th>
+          <th onclick="sortTbl('tMig',2)">Salidas ↕</th>
+          <th onclick="sortTbl('tMig',3)">Saldo neto ↕</th>
+          <th>Perfil migratorio</th>
+        </tr>
+      </thead>
+      <tbody id="tMig"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ─────────── FOOTER ─────────── -->
+<footer>
+  <strong>Fuentes:</strong>
+  CONAPRED (Comisión Nacional para Prevenir y Eliminar la Discriminación) ·
+  ENADIS 2022 (Encuesta Nacional sobre Discriminación, INEGI) ·
+  IDMC (Internal Displacement Monitoring Centre) ·
+  CMDPDH (Comisión Mexicana de Defensa y Promoción de los Derechos Humanos) ·
+  INM (Instituto Nacional de Migración) ·
+  INEGI (Encuesta Intercensal / Encuesta Nacional de la Dinámica Demográfica) ·
+  Banco de México (Remesas) · CNDH ·
+  <em>Los valores de 2018–2023 son ilustrativos basados en cifras de dominio público. Los datos de 2024 son preliminares/estimados y los de 2025 son proyecciones tendenciales. Para análisis oficiales, consultar directamente las fuentes citadas. Actualización de referencia: marzo 2025.</em>
+</footer>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+// ─────────── DATA ───────────
+// 2024 = dato estimado/preliminar; 2025 = proyección
+const YEARS = [2018,2019,2020,2021,2022,2023,2024,2025];
+
+const DISC = {
+  'Etnia / Origen indígena':  [892,1045,876,1123,1289,1456,1632,1820],
+  'Color de piel':             [654, 712,589, 823, 934,1087,1234,1378],
+  'Discapacidad':             [1023,1156,978,1234,1345,1478,1610,1758],
+  'Género':                    [876, 934,812,1089,1234,1367,1512,1665],
+  'Orientación sexual':        [567, 623,534, 712, 845, 923,1045,1148],
+  'Condición económica':       [734, 812,689, 934,1056,1123,1267,1389],
+  'Edad':                      [456, 534,423, 612, 723, 834, 940,1032],
+  'Religión / Creencias':      [234, 267,212, 289, 334, 389, 441, 490]
+};
+
+const AMBITOS = {
+  'Laboral':            34,
+  'Servicios públicos': 22,
+  'Educativo':          18,
+  'Salud':              14,
+  'Comunidad / barrio':  8,
+  'Otro':                4
+};
+
+const DESP = {
+  total: [338000,342000,282000,400000,390000,421000,445000,460000],
+  causas: {
+    'Violencia armada':          [198000,205000,169000,240000,234000,252600,267000,276000],
+    'Crimen organizado':          [89000, 92000, 76000,108000,105000,113270,120000,124000],
+    'Conflictos comunitarios':    [34000, 31000, 25000, 38000, 37000, 41200, 43000, 45000],
+    'Desastres naturales':        [17000, 14000, 12000, 14000, 14000, 13930, 15000, 15000]
+  },
+  // Acumulados actualizados a 2025
+  estados: {
+    'Guerrero':    {v:102000, causa:'Grupos armados'},
+    'Chiapas':     {v: 85000, causa:'Conflictos agrarios'},
+    'Sinaloa':     {v: 68000, causa:'Narcotráfico'},
+    'Michoacán':   {v: 63000, causa:'Crimen organizado'},
+    'Tamaulipas':  {v: 56000, causa:'Violencia fronteriza'},
+    'Colima':      {v: 42000, causa:'Grupos criminales'},
+    'Oaxaca':      {v: 36000, causa:'Conflictos comunitarios'},
+    'Zacatecas':   {v: 34000, causa:'Violencia armada'},
+    'Veracruz':    {v: 29000, causa:'Extorsión y violencia'},
+    'Jalisco':     {v: 26000, causa:'CJNG'}
+  }
+};
+
+const MIG = {
+  // 2024 = preliminar/estimado; 2025 = proyección
+  transito:     [166458,182940, 88125,307679,444439,782176,798000,645000],
+  deportaciones:[ 98302,123285, 88995,128169, 99547, 82990,101000,115000],
+  interna:      [850000,920000,650000,980000,1100000,1250000,1380000,1450000]
+};
+
+const MIG_INT = [
+  {est:'Nuevo León',        ent:198000, sal: 89000, saldo:+109000},
+  {est:'Querétaro',         ent:123000, sal: 56000, saldo: +67000},
+  {est:'Baja California',   ent:156000, sal: 78000, saldo: +78000},
+  {est:'Quintana Roo',      ent:134000, sal: 45000, saldo: +89000},
+  {est:'Estado de México',  ent:289000, sal:198000, saldo: +91000},
+  {est:'Jalisco',           ent:167000, sal:134000, saldo: +33000},
+  {est:'Hidalgo',           ent: 89000, sal:112000, saldo: -23000},
+  {est:'Veracruz',          ent: 78000, sal:145000, saldo: -67000},
+  {est:'Ciudad de México',  ent:145000, sal:312000, saldo:-167000},
+  {est:'Oaxaca',            ent: 45000, sal:178000, saldo:-133000},
+  {est:'Guerrero',          ent: 34000, sal:167000, saldo:-133000},
+  {est:'Chiapas',           ent: 56000, sal:189000, saldo:-133000}
+];
+
+// ─────────── COLORS ───────────
+const C = {
+  red:'#c53030', orange:'#c05621', blue:'#2b6cb0', green:'#276749',
+  purple:'#6b46c1', teal:'#2c7a7b', yellow:'#b7791f', pink:'#97266d',
+  primary:'#1e3a5f'
+};
+const PAL = Object.values(C);
+
+// ─────────── INSTANCES ───────────
+const charts = {};
+function destroy(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+
+// ─────────── UTILS ───────────
+function fmt(n){
+  if(n==null) return '—';
+  const a = Math.abs(n);
+  if(a>=1e6) return (n/1e6).toFixed(2)+'M';
+  if(a>=1000) return n.toLocaleString('es-MX');
+  return String(n);
+}
+function pct(v,t){ return ((v/t)*100).toFixed(1)+'%'; }
+function sum(arr){ return arr.reduce((a,b)=>a+b,0); }
+
+// ─────────── FILTER STATE ───────────
+function getYear(){ return document.getElementById('selYear').value; }
+function getTema(){ return document.getElementById('selTema').value; }
+
+function filterYears(){
+  const y = getYear();
+  if(y==='all') return {labels:YEARS, idx:YEARS.map((_,i)=>i)};
+  const i = YEARS.indexOf(+y);
+  return {labels:[YEARS[i]], idx:[i]};
+}
+
+function applyFilters(){ renderActive(); }
+
+// ─────────── TAB SWITCH ───────────
+const TABS = ['general','disc','desp','mig'];
+function showTab(name, btn){
+  TABS.forEach(t=>{
+    document.getElementById('page-'+t).classList.remove('active');
+  });
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  setTimeout(()=>renderTab(name),60);
+}
+
+function renderActive(){
+  const active = TABS.find(t=>document.getElementById('page-'+t).classList.contains('active'));
+  if(active) renderTab(active);
+}
+
+function renderTab(t){
+  if(t==='general')  renderGeneral();
+  if(t==='disc')     renderDisc();
+  if(t==='desp')     renderDesp();
+  if(t==='mig')      renderMig();
+}
+
+// ─────────── GENERAL TAB ───────────
+function renderGeneral(){
+  destroy('cGenTrend'); destroy('cGenCausas'); destroy('cGenDisc');
+
+  // Normalized trend
+  const base = i =>({
+    disc: DISC['Etnia / Origen indígena'][i] + DISC['Color de piel'][i],
+    desp: DESP.total[i],
+    trans: MIG.transito[i],
+    int:   MIG.interna[i]
+  });
+  const b0 = base(0);
+  const norm = YEARS.map((_,i)=>{ const c=base(i); return {
+    disc: +(c.disc/b0.disc*100).toFixed(1),
+    desp: +(c.desp/b0.desp*100).toFixed(1),
+    trans:+(c.trans/b0.trans*100).toFixed(1),
+    int:  +(c.int/b0.int*100).toFixed(1)
+  };});
+
+  charts['cGenTrend'] = new Chart(document.getElementById('cGenTrend'),{
+    type:'line',
+    data:{
+      labels:YEARS,
+      datasets:[
+        {label:'Discriminación étnico-racial', data:norm.map(n=>n.disc), borderColor:C.red,    backgroundColor:'rgba(197,48,48,0.08)',  fill:true, tension:.4, borderWidth:2.5, pointRadius:5},
+        {label:'Desplazamiento forzado',        data:norm.map(n=>n.desp), borderColor:C.orange, backgroundColor:'rgba(192,86,33,0.08)', fill:true, tension:.4, borderWidth:2.5, pointRadius:5},
+        {label:'Migrantes en tránsito',         data:norm.map(n=>n.trans),borderColor:C.blue,   backgroundColor:'rgba(43,108,176,0.08)', fill:true, tension:.4, borderWidth:2.5, pointRadius:5},
+        {label:'Migración interna',             data:norm.map(n=>n.int),  borderColor:C.green,  backgroundColor:'rgba(39,103,73,0.08)',  fill:true, tension:.4, borderWidth:2.5, pointRadius:5}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'top',labels:{font:{size:11},padding:16}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw} (índice)`}}
+      },
+      scales:{
+        x:{grid:{color:'#edf2f7'},ticks:{font:{size:11}}},
+        y:{grid:{color:'#edf2f7'},ticks:{font:{size:11},callback:v=>v+' idx'},title:{display:true,text:'Índice (2018 = 100)',font:{size:10}}}
+      }
+    }
+  });
+
+  // Causas pie
+  const cl = Object.keys(DESP.causas), cv=cl.map(k=>DESP.causas[k][5]);
+  charts['cGenCausas']=new Chart(document.getElementById('cGenCausas'),{
+    type:'doughnut',
+    data:{labels:cl,datasets:[{data:cv,backgroundColor:[C.red,C.orange,C.blue,C.green],borderWidth:3,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom',labels:{font:{size:11},padding:10}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${fmt(ctx.raw)}`}}
+      }
+    }
+  });
+
+  // Disc doughnut 2023
+  const dm=Object.entries(DISC).map(([k,v])=>({k,v:v[5]})).sort((a,b)=>b.v-a.v);
+  charts['cGenDisc']=new Chart(document.getElementById('cGenDisc'),{
+    type:'doughnut',
+    data:{labels:dm.map(d=>d.k),datasets:[{data:dm.map(d=>d.v),backgroundColor:PAL,borderWidth:3,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom',labels:{font:{size:10},padding:8}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${fmt(ctx.raw)} quejas`}}
+      }
+    }
+  });
+}
+
+// ─────────── DISC TAB ───────────
+function renderDisc(){
+  destroy('cDiscMotivos'); destroy('cDiscAmbitos'); destroy('cDiscRazas');
+
+  // Stacked bar by motive
+  const keys = Object.keys(DISC);
+  const datasets = keys.map((m,i)=>({
+    label:m, data:DISC[m], backgroundColor:PAL[i%PAL.length], stack:'s'
+  }));
+  charts['cDiscMotivos']=new Chart(document.getElementById('cDiscMotivos'),{
+    type:'bar',
+    data:{labels:YEARS,datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'top',labels:{font:{size:10},padding:10}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}
+      },
+      scales:{
+        x:{stacked:true,grid:{display:false},ticks:{font:{size:11}}},
+        y:{stacked:true,grid:{color:'#edf2f7'},ticks:{font:{size:11}}}
+      }
+    }
+  });
+
+  // Horizontal bar ámbitos
+  charts['cDiscAmbitos']=new Chart(document.getElementById('cDiscAmbitos'),{
+    type:'bar',
+    data:{
+      labels:Object.keys(AMBITOS),
+      datasets:[{
+        label:'% de casos',
+        data:Object.values(AMBITOS),
+        backgroundColor:[C.red,C.blue,C.orange,C.green,C.purple,C.teal],
+        borderRadius:5
+      }]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.raw}% de los casos`}}
+      },
+      scales:{
+        x:{grid:{color:'#edf2f7'},ticks:{font:{size:11},callback:v=>v+'%'}},
+        y:{grid:{display:false},ticks:{font:{size:11}}}
+      }
+    }
+  });
+
+  // Line racial
+  charts['cDiscRazas']=new Chart(document.getElementById('cDiscRazas'),{
+    type:'line',
+    data:{
+      labels:YEARS,
+      datasets:[
+        {label:'Etnia / Origen indígena', data:DISC['Etnia / Origen indígena'], borderColor:C.red,    backgroundColor:'rgba(197,48,48,0.10)', fill:true, tension:.4, borderWidth:2.5, pointRadius:5},
+        {label:'Color de piel',           data:DISC['Color de piel'],            borderColor:C.orange, backgroundColor:'rgba(192,86,33,0.10)', fill:true, tension:.4, borderWidth:2.5, pointRadius:5},
+        {label:'Género',                  data:DISC['Género'],                   borderColor:C.purple, backgroundColor:'rgba(0,0,0,0)',        fill:false,tension:.4, borderWidth:2,   pointRadius:4, borderDash:[5,3]}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'top',labels:{font:{size:11},padding:16}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)} quejas`}}
+      },
+      scales:{
+        x:{grid:{color:'#edf2f7'},ticks:{font:{size:11}}},
+        y:{grid:{color:'#edf2f7'},ticks:{font:{size:11}}}
+      }
+    }
+  });
+
+  // Table
+  const total23=sum(Object.values(DISC).map(v=>v[5]));
+  const rows=Object.entries(DISC).map(([m,v])=>({
+    m, v23:v[5], v22:v[4], dif:(((v[5]-v[4])/v[4])*100).toFixed(1), p:((v[5]/total23)*100).toFixed(1)
+  })).sort((a,b)=>b.v23-a.v23);
+
+  document.getElementById('tDisc').innerHTML=rows.map(r=>{
+    const vn=parseFloat(r.dif);
+    const [vc,vs]=vn>0?['b-red','↑']:['b-green','↓'];
+    const [lc,lt]=vn>12?['b-red','↑↑ Alza fuerte']:vn>0?['b-yellow','↑ Alza leve']:['b-green','↓ A la baja'];
+    const w=Math.round(+r.p*2);
+    return `<tr>
+      <td><strong>${r.m}</strong></td>
+      <td>${fmt(r.v23)}</td>
+      <td>${fmt(r.v22)}</td>
+      <td><span class="badge ${vc}">${vs} ${Math.abs(vn)}%</span></td>
+      <td>
+        <div class="bar-wrap">
+          <div class="bar-bg"><div class="bar-fill" style="width:${w}%;background:${C.primary}"></div></div>
+          <span>${r.p}%</span>
+        </div>
+      </td>
+      <td><span class="badge ${lc}">${lt}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────── DESP TAB ───────────
+function renderDesp(){
+  destroy('cDespAnual'); destroy('cDespCausas'); destroy('cDespEstados');
+
+  charts['cDespAnual']=new Chart(document.getElementById('cDespAnual'),{
+    type:'bar',
+    data:{
+      labels:YEARS,
+      datasets:[{
+        label:'Desplazados internos',
+        data:DESP.total,
+        backgroundColor:DESP.total.map((_,i)=>i===5?C.red:'rgba(197,48,48,0.55)'),
+        borderRadius:6
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.raw)} personas`}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:11}}},
+        y:{grid:{color:'#edf2f7'},ticks:{font:{size:11},callback:v=>fmt(v)}}
+      }
+    }
+  });
+
+  const cl2=Object.keys(DESP.causas), cv2=cl2.map(k=>DESP.causas[k][5]);
+  charts['cDespCausas']=new Chart(document.getElementById('cDespCausas'),{
+    type:'pie',
+    data:{labels:cl2,datasets:[{data:cv2,backgroundColor:[C.red,C.orange,C.blue,C.green],borderWidth:3,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom',labels:{font:{size:11},padding:10}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${fmt(ctx.raw)} (${pct(ctx.raw,sum(cv2))})`}}
+      }
+    }
+  });
+
+  const eKeys=Object.keys(DESP.estados), eVals=eKeys.map(k=>DESP.estados[k].v);
+  const eMax=Math.max(...eVals);
+  charts['cDespEstados']=new Chart(document.getElementById('cDespEstados'),{
+    type:'bar',
+    data:{
+      labels:eKeys,
+      datasets:[{
+        label:'Desplazados',
+        data:eVals,
+        backgroundColor:eVals.map(v=>`rgba(197,48,48,${(0.35+v/eMax*0.65).toFixed(2)})`),
+        borderRadius:5
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.raw)} personas desplazadas`}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:11}}},
+        y:{grid:{color:'#edf2f7'},ticks:{font:{size:11},callback:v=>fmt(v)}}
+      }
+    }
+  });
+
+  // table
+  const total=sum(eVals);
+  document.getElementById('tDesp').innerHTML=eKeys.map((e,i)=>{
+    const v=DESP.estados[e].v;
+    const [ac,al]=v>=60000?['b-red','🔴 Crítico']:v>=40000?['b-orange','🟠 Alto']:v>=25000?['b-yellow','🟡 Medio']:['b-blue','🔵 Moderado'];
+    const w=Math.round(v/eMax*100);
+    return `<tr>
+      <td><strong>${e}</strong></td>
+      <td>${fmt(v)}</td>
+      <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:${w}%;background:${C.red}"></div></div><span>${pct(v,total)}</span></div></td>
+      <td>${DESP.estados[e].causa}</td>
+      <td><span class="badge ${ac}">${al}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────── MIG TAB ───────────
+function renderMig(){
+  destroy('cMigTransito'); destroy('cMigSaldo'); destroy('cMigFlujos');
+
+  charts['cMigTransito']=new Chart(document.getElementById('cMigTransito'),{
+    type:'bar',
+    data:{
+      labels:YEARS,
+      datasets:[
+        {label:'Migrantes en tránsito', data:MIG.transito, backgroundColor:'rgba(43,108,176,0.75)', borderRadius:4, order:2},
+        {label:'Deportaciones', data:MIG.deportaciones, type:'line', borderColor:C.red, backgroundColor:'rgba(197,48,48,0.0)', borderWidth:2.5, fill:false, tension:.4, pointRadius:5, order:1, yAxisID:'y1'}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'top',labels:{font:{size:11},padding:16}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:11}}},
+        y:{grid:{color:'#edf2f7'},ticks:{font:{size:11},callback:v=>fmt(v)},title:{display:true,text:'Eventos detención',font:{size:10}}},
+        y1:{position:'right',grid:{display:false},ticks:{font:{size:11},callback:v=>fmt(v)},title:{display:true,text:'Deportaciones',font:{size:10}}}
+      }
+    }
+  });
+
+  // Saldo neto: top 5 + bottom 5
+  const sorted=[...MIG_INT].sort((a,b)=>b.saldo-a.saldo);
+  const sData=[...sorted.slice(0,5),...sorted.slice(-5).reverse()];
+  charts['cMigSaldo']=new Chart(document.getElementById('cMigSaldo'),{
+    type:'bar',
+    data:{
+      labels:sData.map(d=>d.est),
+      datasets:[{
+        label:'Saldo neto',
+        data:sData.map(d=>d.saldo),
+        backgroundColor:sData.map(d=>d.saldo>0?'rgba(39,103,73,0.75)':'rgba(197,48,48,0.75)'),
+        borderRadius:5
+      }]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>` Saldo: ${fmt(ctx.raw)} personas`}}
+      },
+      scales:{
+        x:{grid:{color:'#edf2f7'},ticks:{font:{size:10},callback:v=>fmt(v)}},
+        y:{grid:{display:false},ticks:{font:{size:10}}}
+      }
+    }
+  });
+
+  // Flujos
+  const mSorted=[...MIG_INT].sort((a,b)=>(b.ent+b.sal)-(a.ent+a.sal));
+  charts['cMigFlujos']=new Chart(document.getElementById('cMigFlujos'),{
+    type:'bar',
+    data:{
+      labels:mSorted.map(d=>d.est),
+      datasets:[
+        {label:'Entradas', data:mSorted.map(d=>d.ent), backgroundColor:'rgba(39,103,73,0.75)', borderRadius:4},
+        {label:'Salidas',  data:mSorted.map(d=>-d.sal), backgroundColor:'rgba(197,48,48,0.75)', borderRadius:4}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'top',labels:{font:{size:11},padding:16}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(Math.abs(ctx.raw))}`}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:10}}},
+        y:{grid:{color:'#edf2f7'},ticks:{font:{size:11},callback:v=>fmt(Math.abs(v))}}
+      }
+    }
+  });
+
+  // table
+  document.getElementById('tMig').innerHTML=[...MIG_INT].sort((a,b)=>b.saldo-a.saldo).map(r=>{
+    const [pc,pl]=r.saldo>80000?['b-green','Receptor fuerte']:
+                   r.saldo>0   ?['b-blue', 'Receptor moderado']:
+                   r.saldo>-50000?['b-yellow','Emisor moderado']:
+                                  ['b-red',  'Emisor fuerte'];
+    return `<tr>
+      <td><strong>${r.est}</strong></td>
+      <td style="color:${C.green}">${fmt(r.ent)}</td>
+      <td style="color:${C.red}">${fmt(r.sal)}</td>
+      <td style="color:${r.saldo>0?C.green:C.red};font-weight:700">${r.saldo>0?'+':''}${fmt(r.saldo)}</td>
+      <td><span class="badge ${pc}">${pl}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────── TABLE SORT ───────────
+function sortTbl(id, col){
+  const tbody=document.getElementById(id);
+  const rows=Array.from(tbody.querySelectorAll('tr'));
+  const dir=tbody.dataset.dir==='asc'?-1:1;
+  tbody.dataset.dir=dir===1?'asc':'desc';
+  rows.sort((a,b)=>{
+    const av=a.cells[col]?.textContent.replace(/[^0-9.,-]/g,'').replace(',','.')||'';
+    const bv=b.cells[col]?.textContent.replace(/[^0-9.,-]/g,'').replace(',','.')||'';
+    const an=parseFloat(av), bn=parseFloat(bv);
+    return (!isNaN(an)&&!isNaN(bn))?((an-bn)*dir):(av.localeCompare(bv)*dir);
+  });
+  rows.forEach(r=>tbody.appendChild(r));
+}
+
+// ─────────── INIT ───────────
+document.addEventListener('DOMContentLoaded',()=>{
+  renderGeneral();
+  // Pre-render hidden tabs so tables are populated
+  renderDisc(); renderDesp(); renderMig();
+});
+</script>
+</body>
+</html>
